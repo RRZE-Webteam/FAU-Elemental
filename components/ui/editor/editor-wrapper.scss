@@ -23,8 +23,8 @@
 @use "../../patterns/big-buttons/editor-wrapper" as *;
 @use "../../patterns/featured-event-teaser/editor-wrapper" as *;
 
-// The interface does not inherit the canvas's theme custom properties.
-.editor-resizable-editor > div {
+// Keep the canvas white and leave editor overlays transparent.
+.editor-resizable-editor {
 	background-color: #fff;
 }
 
