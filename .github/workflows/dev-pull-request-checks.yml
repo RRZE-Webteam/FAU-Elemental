@@ -56,3 +56,8 @@ jobs:
       
       - name: Webpack Build
         run: npm run build -- --fail-on-warnings
+
+      - name: Build translations and verify PO sources
+        run: |
+          npm run i18n:build
+          git diff --exit-code -- 'languages/*.po'
