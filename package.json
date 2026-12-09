@@ -27,7 +27,7 @@
 		"i18n:update-po": "wp i18n update-po languages/fau-elemental.pot",
 		"i18n:make-mo": "wp i18n make-mo languages/",
 		"i18n:make-php": "wp i18n make-php languages/",
-		"i18n:make-json": "wp i18n make-json languages/ --no-purge --use-map=build/map.json"
+		"i18n:make-json": "node scripts/i18n-make-json.mjs"
 	},
 	"devDependencies": {
 		"@wordpress/create-block": "^4.89.0",
@@ -37,6 +37,7 @@
 		"@wordpress/scripts": "^32.2.0",
 		"@wordpress/stylelint-config": "^23.38.0",
 		"copy-webpack-plugin": "^14.0.0",
+		"cross-spawn": "^7.0.6",
 		"glob": "^13.0.6",
 		"webpack-cli": "^7.0.2",
 		"webpack-remove-empty-scripts": "^1.1.1"
