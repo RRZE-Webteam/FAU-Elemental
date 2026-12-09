@@ -5,6 +5,9 @@
 	"slug": "fau-elemental",
 	"description": "Fau Elemental",
 	"settings": {
+		"background": {
+			"gradient": false
+		},
 		"blocks": {
 			"rrze-elements/collapse": {
 				"color": {
