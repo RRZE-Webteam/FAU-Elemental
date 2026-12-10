@@ -12,8 +12,9 @@
 		'wp-element',
 		'wp-hooks',
 		'wp-i18n',
+		'wp-is-shallow-equal',
 		'wp-plugins',
 		'wp-rich-text'
 	),
-	'version' => 'c13e708441b7448a63bc'
+	'version' => '600b25e7430ccadbb244'
 );
