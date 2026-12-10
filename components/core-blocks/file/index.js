@@ -103,6 +103,10 @@ addFilter(
 				type: 'object',
 				default: null,
 			},
+			// Patterns can supply their translated labels with the saved markup.
+			fileLabels: {
+				type: 'object',
+			},
 		};
 
 		// Remove PDF preview support entirely
@@ -137,6 +141,9 @@ addFilter(
 		settings.save = ( props ) => {
 			const { attributes } = props;
 			const blockProps = useBlockProps.save();
+			const downloadLabel =
+				attributes.fileLabels?.download ||
+				__( 'Download', 'fau-elemental' );
 
 			// Get the original content with empty text
 			const originalContent = getSaveElement( originalSettings, {
@@ -208,10 +215,7 @@ addFilter(
 											'aria-label': `${
 												attributes.fileDetails
 													?.filename || ''
-											} ${ __(
-												'Download',
-												'fau-elemental'
-											) }`,
+											} ${ downloadLabel }`,
 											role: 'button',
 											'aria-describedby':
 												child.props[
@@ -231,10 +235,7 @@ addFilter(
 												: attributes.fileDetails
 														?.filename || '';
 										return cloneElement( child, {
-											'aria-label': `${ fileName } ${ __(
-												'Download',
-												'fau-elemental'
-											) }`,
+											'aria-label': `${ fileName } ${ downloadLabel }`,
 											'aria-describedby': child.props.id,
 										} );
 									}
@@ -252,10 +253,10 @@ addFilter(
 						<figure
 							className="file-cover-image"
 							key="cover-image"
-							aria-label={ __(
-								'Cover image for file',
-								'fau-elemental'
-							) }
+							aria-label={
+								attributes.fileLabels?.cover ||
+								__( 'Cover image for file', 'fau-elemental' )
+							}
 						>
 							{ attributes.coverImage && (
 								<img
