@@ -32,6 +32,7 @@ $download_label = $file_details['filename'] . ' ' . $file_labels['download'];
             'fileLabels' => $file_labels,
         );
         if ($has_cover) {
+            $file_attributes['useFileAsCover'] = true;
             $file_attributes['coverImage'] = array('url' => $demo_url, 'alt' => '');
         }
         ?>

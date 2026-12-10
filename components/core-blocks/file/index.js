@@ -11,6 +11,7 @@ import { useSelect } from '@wordpress/data';
 import { getSaveElement } from '@wordpress/blocks';
 import { useEffect, cloneElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import isShallowEqual from '@wordpress/is-shallow-equal';
 
 // Shared utility functions
 const formatFileSize = ( bytes ) => {
@@ -51,6 +52,20 @@ const getFileType = ( fileDetails ) => {
 	};
 	return mimeMap[ mimeType ] || mimeParts[ 1 ].toUpperCase();
 };
+
+/**
+ * Read the cover image from a REST attachment or a media library selection.
+ *
+ * @param {Object} media Selected image attachment.
+ * @return {Object} Cover attributes used by the editor and saved block.
+ */
+function getCoverImage( media ) {
+	return {
+		id: media.id,
+		url: media.source_url || media.url,
+		alt: media.alt_text ?? media.alt ?? '',
+	};
+}
 
 // Change block behaviour
 addFilter(
@@ -98,6 +113,10 @@ addFilter(
 			coverImage: {
 				type: 'object',
 				default: null,
+			},
+			useFileAsCover: {
+				type: 'boolean',
+				default: false,
 			},
 			fileDetails: {
 				type: 'object',
@@ -289,48 +308,76 @@ const withInspectorControls = createHigherOrderComponent( ( BlockEdit ) => {
 			return <BlockEdit { ...props } />;
 		}
 
-		// Get file details using useSelect
-		const fileDetails = useSelect(
-			( select ) => {
-				const { getMedia } = select( 'core' );
-				return attributes.id
-					? getMedia( attributes.id )
-					: attributes.fileDetails
-					? attributes.fileDetails
-					: null;
-			},
-			[ attributes.id ]
+		const { id, href, coverImage, useFileAsCover } = attributes;
+		const media = useSelect(
+			( select ) =>
+				id
+					? select( 'core' ).getMedia( id, { context: 'view' } )
+					: null,
+			[ id ]
 		);
+		const fileDetails = id ? media : attributes.fileDetails;
+		// Earlier versions of the pattern only stored the bundled demo image.
+		const followsFile =
+			useFileAsCover ||
+			( ! coverImage?.id &&
+				coverImage?.url?.endsWith( '/assets/images/Demo-Cover.webp' ) );
 
 		// Save file details to attributes when they change
 		useEffect( () => {
-			if ( fileDetails ) {
+			if ( media ) {
 				const filesize =
-					fileDetails.media_details?.filesize ||
-					fileDetails.filesize ||
-					0;
+					media.media_details?.filesize || media.filesize || 0;
+				const details = {
+					filename:
+						media.title?.rendered ||
+						media.filename ||
+						media.source_url?.split( '/' ).pop(),
+					filesize,
+					mime_type: media.mime_type,
+				};
+				if ( ! isShallowEqual( attributes.fileDetails, details ) ) {
+					setAttributes( { fileDetails: details } );
+				}
+			}
+		}, [ media, attributes.fileDetails, setAttributes ] );
 
+		useEffect( () => {
+			if ( ! followsFile || ( href && ( ! id || media?.id !== id ) ) ) {
+				return;
+			}
+			const nextCover =
+				href && media?.mime_type?.startsWith( 'image/' )
+					? getCoverImage( media )
+					: null;
+			if (
+				! useFileAsCover ||
+				! isShallowEqual( coverImage, nextCover )
+			) {
 				setAttributes( {
-					fileDetails: {
-						filename:
-							fileDetails.title?.rendered ||
-							fileDetails.filename ||
-							fileDetails.source_url?.split( '/' ).pop(),
-						filesize,
-						mime_type: fileDetails.mime_type,
-					},
+					useFileAsCover: true,
+					coverImage: nextCover,
 				} );
 			}
-		}, [ fileDetails ] );
+		}, [
+			followsFile,
+			href,
+			id,
+			media,
+			useFileAsCover,
+			coverImage,
+			setAttributes,
+		] );
 
-		// Image handling functions
-		const onSelectImage = ( media ) => {
+		/**
+		 * Use the explicitly selected cover for subsequent file replacements.
+		 *
+		 * @param {Object} image Image returned by the cover picker.
+		 */
+		const onSelectImage = ( image ) => {
 			setAttributes( {
-				coverImage: {
-					id: media.id,
-					url: media.url,
-					alt: media.alt || '',
-				},
+				useFileAsCover: false,
+				coverImage: getCoverImage( image ),
 			} );
 		};
 
@@ -391,6 +438,7 @@ const withInspectorControls = createHigherOrderComponent( ( BlockEdit ) => {
 															key="remove-button"
 															onClick={ () =>
 																setAttributes( {
+																	useFileAsCover: false,
 																	coverImage:
 																		null,
 																} )
